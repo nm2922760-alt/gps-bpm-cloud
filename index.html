@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Health Tracker Cloud</title>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+
+<style>
+body{
+  background:#020617;
+  color:white;
+  font-family:Arial;
+  text-align:center;
+}
+.card{
+  margin:20px auto;
+  width:340px;
+  padding:20px;
+  background:#0f172a;
+  border-radius:20px;
+  box-shadow:0 0 20px red;
+}
+.bpm{
+  font-size:60px;
+  color:#ef4444;
+}
+#map{
+  height:300px;
+  border-radius:15px;
+  margin-top:15px;
+}
+</style>
+</head>
+
+<body>
+
+<h2>❤️ GPS + Heart Rate (Cloud)</h2>
+
+<div class="card">
+  <div class="bpm" id="bpm">--</div>
+  <div id="speed">Speed: -- km/h</div>
+  <div id="coords">Lat: -- , Lng: --</div>
+  <div id="map"></div>
+</div>
+
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+<script>
+const CHANNEL_ID = "PUT_CHANNEL_ID";
+const READ_KEY   = "PUT_READ_API_KEY";
+
+let map = L.map('map').setView([0,0], 15);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  attribution: '© OpenStreetMap'
+}).addTo(map);
+
+let marker = L.marker([0,0]).addTo(map);
+
+function loadData(){
+  fetch(`https://api.thingspeak.com/channels/${CHANNEL_ID}/feeds/last.json?api_key=${READ_KEY}`)
+  .then(res => res.json())
+  .then(d => {
+    let bpm = d.field1;
+    let lat = parseFloat(d.field2);
+    let lng = parseFloat(d.field3);
+    let speed = d.field4;
+
+    document.getElementById("bpm").innerText = bpm + " BPM";
+    document.getElementById("speed").innerText = "Speed: " + speed + " km/h";
+    document.getElementById("coords").innerText = "Lat: " + lat + " , Lng: " + lng;
+
+    marker.setLatLng([lat,lng]);
+    map.setView([lat,lng], 15);
+  });
+}
+
+setInterval(loadData, 5000);
+loadData();
+</script>
+
+</body>
+</html>
